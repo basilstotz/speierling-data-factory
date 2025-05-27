@@ -28,7 +28,8 @@ query_part(){
     LON2=$(echo "$LON1 + 5"|bc) 
 
     #QUERY="[timeout:900];node($LAT1,$LON1,$LAT2,$LON2)"'["natural"~"tree.*"]["species"~".*[Ss]orbus.*[Dd]omestica.*"];out meta;'
-    QUERY="[timeout:900];node($LAT1,$LON1,$LAT2,$LON2)"'["species"~".*[Ss]orbus.*[Dd]omestica.*"];out meta;'
+    #QUERY="[timeout:900];node($LAT1,$LON1,$LAT2,$LON2)"'["species"~".*[Ss]orbus.*[Dd]omestica.*"];out meta;'
+    QUERY="[timeout:900];node($LAT1,$LON1,$LAT2,$LON2)"'["species"~".*([Ss]orbus|[Cc]ormus).*[Dd]omestica.*"];out meta;'
 
     FA=$(printf "%+04i" $LAT1)
     FO=$(printf "%+04i" $LON1)
