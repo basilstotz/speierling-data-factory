@@ -20,6 +20,7 @@ mkdir -p $CACHE_DIR
 
 cd $(dirname $0)/../.
 
+retval=0;
 
 query_part(){
     LAT1=$1
@@ -29,7 +30,7 @@ query_part(){
 
     #QUERY="[timeout:900];node($LAT1,$LON1,$LAT2,$LON2)"'["natural"~"tree.*"]["species"~".*[Ss]orbus.*[Dd]omestica.*"];out meta;'
     #QUERY="[timeout:900];node($LAT1,$LON1,$LAT2,$LON2)"'["species"~".*[Ss]orbus.*[Dd]omestica.*"];out meta;'
-    QUERY="[timeout:900];node($LAT1,$LON1,$LAT2,$LON2)"'["species"~".*([Ss]orbus|[Cc]ormus).*[Dd]omestica.*"];out meta;'
+    QUERY="[timeout:900][out:json];node($LAT1,$LON1,$LAT2,$LON2)"'["species"~".*([Ss]orbus|[Cc]ormus).*[Dd]omestica.*"];out meta;'
 
     FA=$(printf "%+04i" $LAT1)
     FO=$(printf "%+04i" $LON1)
@@ -37,19 +38,21 @@ query_part(){
     FILE="$CACHE_DIR/sorbus$FA$FO.json"
 
     if ! test -f $FILE; then
-	echo "+++++++++++++++++++ " $FILE " ++++ " $QUERY
-	echo $QUERY | query-overpass | tee $FILE.tmp
+	echo "$QUERY => $FILE"    
+	echo $QUERY | node ./bin/query-overpass.js > $FILE.tmp
 	if test -z "$(find $FILE.tmp -empty)"; then
 	    mv $FILE.tmp $FILE
 	else
 	    rm $FILE.tmp
+	    sleep 10
+	    retval=1
 	fi
     fi
 }
 
-
-LAT=30
-LON=-10
+#start unten links
+LAT=30    #bottom
+LON=-10   #left
 
 for O in $(seq 0 9); do
     for A in $(seq 0 4); do
@@ -59,4 +62,4 @@ for O in $(seq 0 9); do
     done
 done
 
-exit 0
+exit $retval
