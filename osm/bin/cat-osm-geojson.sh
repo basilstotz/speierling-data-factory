@@ -12,13 +12,12 @@ else
 	echo "error: cachedir not found"
 	echo "usage: cat-osm.sh <cachedir>"
 	exit 1
-    else
-	CACHE="$1"
-	fi
+    fi
 fi
 
 
 #pwd
+CACHE="$1"
 
 if test -f ${CACHE}/sorbus+045+005.json; then
 
