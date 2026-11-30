@@ -1,0 +1,17 @@
+{       
+  "name": "history",
+  "version": "1.0.0",
+  "description": "",
+  "main": "update-history.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "type": "module",
+  "license": "ISC",
+  "dependencies": {
+    "@mapbox/geojson-merge": "^1.2.0",
+    "osm-api": "^2.3.0"
+  }
+}
