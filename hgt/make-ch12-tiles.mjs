@@ -54,7 +54,5 @@ let hgt= new HGTDem(hgtPath);
 //console.log(hgt);
 //await hgt.makeImage({ west: 7.5, east:7.8, south: 47.5, north:47.6 },12);
 //await hgt.writeImage('bild.png');
+
 await hgt.makeTilesFromBBOX(bounds,12,tilePath);
-
-
-

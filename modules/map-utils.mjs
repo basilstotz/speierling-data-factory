@@ -82,7 +82,7 @@ export function latOnTile(lat, zoom) {
 */
 
 
-export function isInBbox(lat,lon,bbox){
+export function isInBbox(lon,lat,bbox){
 
     // https://gist.github.com/graydon/11198540
     
@@ -91,15 +91,132 @@ export function isInBbox(lat,lon,bbox){
     let bottom=bbox.south;
     let right=bbox.east;
 
-    let ans = ( ( lon > left ) && ( lon < right) && (lat > south) && ( lat < north) );
+    let ans = ( ( lon > left ) && ( lon < right) && (lat > bottom) && ( lat < top) );
+    return ans
+}
 
-    if(ans){
-	return "true"
-    }else{
-	return "false"
+
+
+/////////////////////////////////module//////////////////////////////////////////////////////////
+
+/////////////////terrain use
+export function bboxToTileBbox(bbox,zoom){
+
+    let top=lat2tile(bbox.north,zoom);
+    let left=lon2tile(bbox.west,zoom);
+    let bottom=lat2tile(bbox.south,zoom) + 1;
+    let right=lon2tile(bbox.east,zoom) + 1;
+
+    //console.log(top,left,bottom,right)
+    
+    let tileTop = tile2lat(top,zoom);
+    let tileLeft= tile2long(left,zoom);
+    let tileBottom = tile2lat(bottom,zoom);
+    let tileRight = tile2long(right,zoom);
+
+    
+    let ans = { north: tileTop, west: tileLeft, south: tileBottom, east: tileRight }
+
+    //console.log(ans);
+    return ans;
+}
+
+////////////////terrain use
+export function latLngToBounds(lat, lng, zoom, width, height){
+
+    const degreesPerMeter = 360 / EARTH_CIR_METERS;
+    const LIMIT_Y = toDegrees(Math.atan(Math.sinh(Math.PI))) // around 85.0511...
+
+    const metersPerPixelEW = EARTH_CIR_METERS / Math.pow(2, zoom + 8);
+    const shiftMetersEW = width/2 * metersPerPixelEW;
+    const shiftDegreesEW = shiftMetersEW * degreesPerMeter;
+
+    const southTile = (TILE_SIZE * lat2tileFraction(lat, zoom) + height/2) / TILE_SIZE
+    const northTile = (TILE_SIZE * lat2tileFraction(lat, zoom) - height/2) / TILE_SIZE
+
+    return {
+      south: Math.max(tile2lat(southTile, zoom), -LIMIT_Y),
+      west: lng-shiftDegreesEW,
+      north: Math.min(tile2lat(northTile, zoom), LIMIT_Y),
+      east: lng+shiftDegreesEW
     }
 }
 
+///////////////terrain use
+export function latLonToPixel(lat,lon,bbox, zoom){
+   
+    let y=lat2tileFraction(bbox.north,zoom);
+    let x=lon2tileFraction(bbox.west,zoom);
+    let pointX=lon2tileFraction(lon,zoom);
+    let pointY=lat2tileFraction(lat,zoom);
+    
+    /* tilebelt version
+    let topleft=tilebelt.pointToTileFraction(bbox.west, bbox.north, zoom)
+    let point=tilebelt.pointToTileFraction(lon, lat, zoom);
+    // = [x,y,z]
+    
+    let x = topleft[0]
+    let y = topleft[1]
+    let pointX = point[0];
+    let pointY = point[1];
+    */
+    
+    let resX = Math.round( TILE_SIZE*(pointX - x));
+    let resY = Math.round( TILE_SIZE*(pointY - y));
+
+    return { x: resX, y: resY }
+}
+
+//////terrain use
+export function bboxToTiles(bbox,zoom){
+    
+    let top=lat2tile(bbox.north,zoom);
+    let left=lon2tile(bbox.west,zoom);
+    let bottom=lat2tile(bbox.south,zoom);
+    let right=lon2tile(bbox.east,zoom);
+    let tiles=[];
+    for(let y=top;y<bottom+1;y++){
+	for(let x=left;x<right+1;x++){
+	    //tiles.push(zoom);
+	    tiles.push(x);
+	    tiles.push(y);
+	}
+    }
+    return tiles;
+}
+
+////////////////terrain use
+export function bboxToQuads(bbox,zoom){
+    let tiles= bboxToTiles(bbox,zoom);
+    let quads=[];
+    for(let i=0;i<tiles.length;i+=2){
+	quads.push(tilebelt.tileToQuadkey([ tiles[i],tiles[i+1],zoom ]));
+    }
+    return quads;
+}
+
+
+////////////terrain use
+export function bboxToDimension(bbox,zoom){
+
+    let top=lat2tile(bbox.north,zoom);
+    let left=lon2tile(bbox.west,zoom);
+    let bottom=lat2tile(bbox.south,zoom);
+    let right=lon2tile(bbox.east,zoom);
+
+    let dimX=Math.abs(left-right)+1;
+    let dimY=Math.abs(top-bottom)+1;
+
+    return { dimX: dimX, dimY: dimY }
+}
+
+export function tileToQuadKey(tile){
+    return tilebelt.tileToQuadkey(tile)
+}
+
+export function quadkeyToTile(quadkey){
+    return tilebelt.quadkeyToTile(quadkey)
+}
 
 export function calculateDistance(coord1, coord2) {
 
@@ -129,122 +246,5 @@ export function calculateDistance(coord1, coord2) {
     const distance = earthRadius * c;
     // The distance between two geographic points in meters
     return distance;
-}
-
-
-/////////////////////////////////module//////////////////////////////////////////////////////////
-
-export function bboxToTileBbox(bbox,zoom){
-
-    let top=lat2tile(bbox.north,zoom);
-    let left=lon2tile(bbox.west,zoom);
-    let bottom=lat2tile(bbox.south,zoom) + 1;
-    let right=lon2tile(bbox.east,zoom) + 1;
-
-    //console.log(top,left,bottom,right)
-    
-    let tileTop = tile2lat(top,zoom);
-    let tileLeft= tile2long(left,zoom);
-    let tileBottom = tile2lat(bottom,zoom);
-    let tileRight = tile2long(right,zoom);
-
-    
-    let ans = { north: tileTop, west: tileLeft, south: tileBottom, east: tileRight }
-
-    //console.log(ans);
-    return ans;
-}
-
-
-export function latLngToBounds(lat, lng, zoom, width, height){
-
-    const degreesPerMeter = 360 / EARTH_CIR_METERS;
-    const LIMIT_Y = toDegrees(Math.atan(Math.sinh(Math.PI))) // around 85.0511...
-
-    const metersPerPixelEW = EARTH_CIR_METERS / Math.pow(2, zoom + 8);
-    const shiftMetersEW = width/2 * metersPerPixelEW;
-    const shiftDegreesEW = shiftMetersEW * degreesPerMeter;
-
-    const southTile = (TILE_SIZE * lat2tileFraction(lat, zoom) + height/2) / TILE_SIZE
-    const northTile = (TILE_SIZE * lat2tileFraction(lat, zoom) - height/2) / TILE_SIZE
-
-    return {
-      south: Math.max(tile2lat(southTile, zoom), -LIMIT_Y),
-      west: lng-shiftDegreesEW,
-      north: Math.min(tile2lat(northTile, zoom), LIMIT_Y),
-      east: lng+shiftDegreesEW
-    }
-}
-
-export function latLonToPixel(lat,lon,bbox, zoom){
-   
-    let y=lat2tileFraction(bbox.north,zoom);
-    let x=lon2tileFraction(bbox.west,zoom);
-    let pointX=lon2tileFraction(lon,zoom);
-    let pointY=lat2tileFraction(lat,zoom);
-    
-    /* tilebelt version
-    let topleft=tilebelt.pointToTileFraction(bbox.west, bbox.north, zoom)
-    let point=tilebelt.pointToTileFraction(lon, lat, zoom);
-    // = [x,y,z]
-    
-    let x = topleft[0]
-    let y = topleft[1]
-    let pointX = point[0];
-    let pointY = point[1];
-    */
-    
-    let resX = Math.round( TILE_SIZE*(pointX - x));
-    let resY = Math.round( TILE_SIZE*(pointY - y));
-
-    return { x: resX, y: resY }
-}
-
-export function bboxToTiles(bbox,zoom){
-    
-    let top=lat2tile(bbox.north,zoom);
-    let left=lon2tile(bbox.west,zoom);
-    let bottom=lat2tile(bbox.south,zoom);
-    let right=lon2tile(bbox.east,zoom);
-    let tiles=[];
-    for(let y=top;y<bottom+1;y++){
-	for(let x=left;x<right+1;x++){
-	    //tiles.push(zoom);
-	    tiles.push(x);
-	    tiles.push(y);
-	}
-    }
-    return tiles;
-}
-
-export function bboxToQuads(bbox,zoom){
-    let tiles= bboxToTiles(bbox,zoom);
-    let quads=[];
-    for(let i=0;i<tiles.length;i+=2){
-	quads.push(tilebelt.tileToQuadkey([ tiles[i],tiles[i+1],zoom ]));
-    }
-    return quads;
-}
-
-export function tileToQuadKey(tile){
-    return tilebelt.tileToQuadkey(tile)
-}
-
-export function quadkeyToTile(quadkey){
-    return tilebelt.quadkeyToTile(quadkey)
-}
-
-    
-export function bboxToDimension(bbox,zoom){
-
-    let top=lat2tile(bbox.north,zoom);
-    let left=lon2tile(bbox.west,zoom);
-    let bottom=lat2tile(bbox.south,zoom);
-    let right=lon2tile(bbox.east,zoom);
-
-    let dimX=Math.abs(left-right)+1;
-    let dimY=Math.abs(top-bottom)+1;
-
-    return { dimX: dimX, dimY: dimY }
 }
 

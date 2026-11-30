@@ -32,20 +32,23 @@ async function processGeojson(geo){
     for(let i=0;i<features.length;i++){
 	let feature=features[i];
 	let prop=feature.properties;
-	let id=prop.id;
+	//let id=feature.id;
 	let coordinates=feature.geometry.coordinates
 	
-	if(!addon[id]){
-	    addon[id]= await hgt.getSlope(coordinates[1],coordinates[0])
-	}
+	//if(!addon[id]){
+	let slope = await hgt.getSlope(coordinates[1],coordinates[0]);
+	prop.elevation=slope.ele;
+	prop.slope=slope.slope;
+	prop.aspect=slope.aspect;
+	coordinates[2]=slope.ele;
     }
-    fs.writeFileSync(addonFile,JSON.stringify(addon,null,2));
+    //fs.writeFileSync(addonFile,JSON.stringify(addon,null,2));
     process.stdout.write(JSON.stringify(geo,null,2));
 }
 
 
 function usage(){
-    process.stderr.write('usage: cat <name.geojson> | ./make-slope-addon <hgtDir> <addonfile>\n');
+    process.stderr.write('usage: cat <name.geojson> | ./make-slope-addon <hgtDir>             kein:   <addonfile>\n');
     process.exit(1);
 }
 
@@ -70,20 +73,24 @@ if(!process.argv[2]){
     }
 }
 
+/*
 if(!process.argv[3]){
     usage();
 }else{
     addonFile=process.argv[3];
-    if(!fs.existsSync(addonFile)){
-	process.stderr.write('error: could not find "'+addonFile+'"\n');
-	process.exit(1);
+    if(fs.existsSync(addonFile)){
+	addon=JSON.parse(fs.readFileSync(addonFile,'utf-8'));
+    }else{
+	addon={};
+	//process.stderr.write('error: could not find "'+addonFile+'"\n');
+	//process.exit(1);
     }
 }
-
+*/
 //if(process.argv[4])force=true;
 
 hgt = new HGTDem(hgtPath);
-addon=JSON.parse(fs.readFileSync(addonFile,'utf-8'));
+
 
 	
 var chunks = '';

@@ -34,10 +34,52 @@ export class XYZTileset{
 	this.url=0;
     }
 
+
+    
+    // openstreetmap needs useragent etc.
+    async fetchImage(url) {
+	try {
+	    
+	    const options={
+		headers: {
+		    'User-Agent': 'MeinGeoApplikationName/1.0 (basil.stotz@gmail.com)'
+		}
+	    };
+
+	    const response = await fetch(url,options);
+	    if (!response.ok) {
+		throw new Error(`HTTP error! Status: ${response.status}`);
+	    }
+
+	    //not needed!
+	    //const contentType = response.headers.get("content-type");
+	    //if (!contentType || !contentType.includes("image/png")) {
+	    //	throw new TypeError(`Expected image/png, got ${contentType}`);
+	    //}
+
+
+	    const arrayBuffer = await response.arrayBuffer();
+	    const image = await Jimp.fromBuffer(arrayBuffer);
+	    
+	    //example processing
+	    //image.greyscale().resize({ w: 200 });
+	    //return await image.getBase64("image/png");
+
+	    return image
+	    
+	} catch (error) {
+	    console.error("Failed to fetch or process image:", error.message);
+	    throw error;
+	}
+    }
+
+    
     async getTileFromURL(quadkey){
 	let [x,y,z] = utils.quadkeyToTile(quadkey);
-	let url =  this.template.replace('{s}','a').replace('{x}',x).replace('{y}',y).replace('{z}',z); 
-	return await Jimp.read(url);
+	let url =  this.template.replace('{s}','a').replace('{x}',x).replace('{y}',y).replace('{z}',z);
+	
+	return await this.fetchImage(url);
+	//return await Jimp.read(url);///////////////////////////////////////////////////////////
     }
     
     
