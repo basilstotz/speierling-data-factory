@@ -37,7 +37,8 @@ function addSlope(geodata){
 	    let s=slope[id];
             tags['slope'] = s.slope;
             tags['aspect'] = s.aspect;
-            tags['height'] = s.ele;
+            tags['altitude'] = s.ele;
+	    feature.geometry.coordinates[2]=s.ele
 	}
     }
     

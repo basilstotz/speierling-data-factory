@@ -90,14 +90,15 @@ function beautifyFeature(feature){
 	    tags["propagation"]=answer;
 	}
 	
-        // propagation:parent
-	if(project.Herkunft!=""){
+        // propagation:parent (add only if it does not exist)
+	if(project.Herkunft && project.Herkunft!=""){
 	    let herkunft=martin(project.Herkunft);
-	    tags["propagation:parent"]=herkunft;
+	    //war: .tags['propagation:parent']
+	    if(!tags['propagation:origin:node'])tags["propagation:origin:node"]=herkunft;
 	}
 
-	// mark neupflanzungen!!!
-        if( (tags.propagation=='graft' || tags.propagation=='seed') && tags['propagation:parent'] && tags.start_date){
+	// mark neupflanzungen!!! ist nicht ganz optimal!!!!!!!!!!!!!!!!!!!
+        if( (tags.propagation=='graft' || tags.propagation=='seed') && tags['propagation:origin:node'] && tags.start_date){
 	    if(decimalYear(tags.start_date)>=2020.0)tags['speierlingproject:neupflanzung']='yes'
 	}
 

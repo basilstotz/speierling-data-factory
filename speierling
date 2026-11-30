@@ -24,7 +24,7 @@ libreoffice --headless --convert-to csv --infilter=CSV:44,34,76 --outdir /tmp/ "
 echo "upload ..."
 scp "/tmp/${FILENAME}.csv" "amxa.ch:public_html/speierling/data/csv/${FILENAME}.csv"
 
-echo "update site ..."
-ssh amxa.ch env PATH=/usr/local/bin:/usr/bin:/home/amxach/bin/ make -C public_html/speierling/data $GEBIET
+echo "update site ...(skipped!)"
+#ssh amxa.ch env PATH=/usr/local/bin:/usr/bin:/home/amxach/bin/ make -C public_html/speierling/data $GEBIET
 
 echo "done"
