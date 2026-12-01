@@ -8,6 +8,7 @@ CACHE="${DATA}/cache"
 ADDONS="${DATA}/addons"
 HGT="${DATA}/hgt/data1"
 NODE="${DATA}/node"
+TILES="${DATA}/maps/tiles"
 
 cd "$(dirname $0)/../."
 
@@ -23,19 +24,28 @@ pwd
 #            ./bin/process-elevation.js | \                                # unnötig
 
 command="$(command -v csv2json)"
-
 if test -z "$command"; then
     command=$(command -v csvtojson)
 fi
 find ../csv -name "Tabelle-*"|sort|tail -n1|xargs|cat| $command > ../addons/project.json
 
+# update pictures
+make -C ./media/ media
+
+#erstelle karten
+cat osm/overpass.geojson | \
+	    ./hgt/make-node-dems.mjs "${HGT}" "${NODE}" | \
+	    ./maps/make-maps-images.mjs "${NODE}" "${TILES}" >/dev/null
+    
+
+
 # no  more used.	    ./bin/add-slope.js "${ADDONS}/slope.json" | \
+# no more used  ./hgt/update-slope-addon.mjs "${HGT}" "${ADDONS}/slope.json" | \
 
 #./osm/bin/cat-osm-geojson.sh "../$CACHE" | \
-cat osm/overpass.geojson |
+cat osm/overpass.geojson | \
             ./bin/check-tags.js | \
-	    ./hgt/make-node-dems.mjs "${HGT}" "${NODE}" | \
-	    ./hgt/update-slope-addon.mjs "${HGT}" "${ADDONS}/slope.json" | \
+	    ./hgt/add-slope.mjs "${HGT}" | \
             ./bin/process-nominatim.js > tmp.geojson
 
 cat tmp.geojson | \
