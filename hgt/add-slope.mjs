@@ -31,15 +31,15 @@ async function processGeojson(geo){
     let features= geo.features;
     for(let i=0;i<features.length;i++){
 	let feature=features[i];
-	let prop=feature.properties;
+	let tags=feature.properties.tags
 	//let id=feature.id;
 	let coordinates=feature.geometry.coordinates
 	
 	//if(!addon[id]){
 	let slope = await hgt.getSlope(coordinates[1],coordinates[0]);
-	prop.elevation=slope.ele;
-	prop.slope=slope.slope;
-	prop.aspect=slope.aspect;
+	tags.elevation=slope.ele;
+	tags.slope=slope.slope;
+	tags.aspect=slope.aspect;
 	coordinates[2]=slope.ele;
     }
     //fs.writeFileSync(addonFile,JSON.stringify(addon,null,2));
@@ -48,7 +48,7 @@ async function processGeojson(geo){
 
 
 function usage(){
-    process.stderr.write('usage: cat <name.geojson> | ./make-slope-addon <hgtDir>             kein:   <addonfile>\n');
+    process.stderr.write('usage: cat <name.geojson> | ./make-slope-addon <hgtDir>    kein:   <addonfile>\n');
     process.exit(1);
 }
 

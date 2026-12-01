@@ -44,7 +44,6 @@ query_part(){
 	    mv $FILE.tmp $FILE
 	else
 	    rm $FILE.tmp
-	    sleep 10
 	    retval=1
 	fi
     fi

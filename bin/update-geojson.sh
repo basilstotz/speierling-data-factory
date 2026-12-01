@@ -29,22 +29,21 @@ if test -z "$command"; then
 fi
 find ../csv -name "Tabelle-*"|sort|tail -n1|xargs|cat| $command > ../addons/project.json
 
+# no  more used.	    ./bin/add-slope.js "${ADDONS}/slope.json" | \
 
 #./osm/bin/cat-osm-geojson.sh "../$CACHE" | \
-cat osm/sorbusdomestica.geojson |
+cat osm/overpass.geojson |
             ./bin/check-tags.js | \
 	    ./hgt/make-node-dems.mjs "${HGT}" "${NODE}" | \
 	    ./hgt/update-slope-addon.mjs "${HGT}" "${ADDONS}/slope.json" | \
-	    ./bin/add-slope.js "${ADDONS}/slope.json" | \
             ./bin/process-nominatim.js > tmp.geojson
-
 
 cat tmp.geojson | \
             ./bin/add-media.js "${ADDONS}/mediaIndex.json" | \
             ./bin/process-project.js "${ADDONS}/project.json" 2> "${DATA}/log/project.log" | \
             ./bin/add-historic.js   | \
             ./bin/process-history.js   |  \
-	    ./bin/add-growth.js > "${DATA}/sorbusdomestica.geojson"
+	    ./bin/add-growth.js > "${DATA}/sorbus.geojson"
 
 
 #cat sorbusdomestica.geojson | ./bin/devel/reduce.js | ./bin/devel/flatten-tags.js > ./../../sorbusdomestica.geojson

@@ -25,15 +25,21 @@ for DIR in $DIRS; do
 	if ! test -f "$DST_DIR/$ID/$BASENAME";then
 		echo -e "${GREEN} add $FILE ${NC}"
 		mkdir -p "$DST_DIR/$ID"
+
 		TIME=$(exiftool -s -s -s -d "%e.%B %Y" -DateTimeOriginal  "$FILE")
 		if test -z "$TIME"; then
 		  TIME=$(exiftool -s -s -s -d "%e.%B %Y" -FileAccessDate  "$FILE")
 		fi
-		convert  -auto-orient -resize 1024x1024 -pointsize 40 -fill yellow -gravity SouthEast  -annotate 0  "$TIME" "$FILE" "$DST_DIR/$ID/$BASENAME" 
+		magick "$FILE"  -auto-orient -resize 1024x1024 -pointsize 40 -fill yellow -gravity SouthEast  -annotate 0  "$TIME"  "$DST_DIR/$ID/$BASENAME"
+
+	        if test -n "$TIME"; then
+		    echo "$TIME" > "$DST_DIR/$ID/$BASENAME-$TIME"
+		fi
+
 	fi
 	if ! test -f "$DST_DIR/$ID/thumbs/$BASENAME";then
 		mkdir -p "$DST_DIR/$ID/thumbs"
-		convert -auto-orient -resize 100x100^ -gravity Center  -extent 100x100  "$FILE" "$DST_DIR/$ID/thumbs/$BASENAME"
+		magick  "$FILE" -auto-orient -resize 100x100^ -gravity Center  -extent 100x100   "$DST_DIR/$ID/thumbs/$BASENAME"
 	fi
     done
     

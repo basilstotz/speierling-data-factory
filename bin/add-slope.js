@@ -28,9 +28,8 @@ function addSlope(geodata){
 
     for (let i=0;i<geo.features.length;i++){
 
-	let feature=geo.features[i];
-	let properties=feature.properties;
-	let tags=properties.tags;
+	let properties=features[i].properties;
+	let tags=features.properties.tags;
         let id=properties.id;
 
 	if(slope[id]){
