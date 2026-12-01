@@ -54,6 +54,7 @@ query_part(){
 	    echo "  error: update failed"
 	    rm $FILE.tmp
 	    retval=0
+	    sleep 20
 	fi
     fi
 }

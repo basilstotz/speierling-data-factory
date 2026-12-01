@@ -26,10 +26,6 @@ pwd
 #do overpass and add history and nominatim
 make -C ./osm update
 
-#command="$(command -v csv2json)"
-#if test -z "$command"; then
-#    command=$(command -v csvtojson)
-#fi
 find ../csv -name "Tabelle-*"|sort|tail -n1|xargs cat|csv2json > ../addons/project.json
 
 # update media
@@ -44,6 +40,11 @@ cat osm/overpass.geojson | \
 # no  more used.	    ./bin/add-slope.js "${ADDONS}/slope.json" | \
 # no more used  ./hgt/update-slope-addon.mjs "${HGT}" "${ADDONS}/slope.json" | \
 
+#backup
+if test -f $DATA/sorbusdomestica.geojson; then
+    cp $DATA/sorbusdomestica.geojson $DATA/sorbusdomestica.geojson.$(date +%F_%R)
+fi
+
 #./osm/bin/cat-osm-geojson.sh "../$CACHE" | \
 cat osm/overpass.geojson | \
             ./bin/check-tags.js | \
@@ -55,10 +56,10 @@ cat tmp.geojson | \
             ./bin/process-project.js "${ADDONS}/project.json" 2> "${DATA}/log/project.log" | \
             ./bin/add-historic.js   | \
             ./bin/process-history.js   |  \
-	    ./bin/add-growth.js > "${DATA}/sorbus.geojson"
+	    ./bin/add-growth.js > "${DATA}/sorbusdomestica.geojson"
 
 
-#cat sorbusdomestica.geojson | ./bin/devel/reduce.js | ./bin/devel/flatten-tags.js > ./../../sorbusdomestica.geojson
+#cat sorbusdomestica.geojson | ./bin/devel/reduce.js | ./bin/devel/flatten-tags.js > ./../../sorbusdomestica.geojsonqq
 
 
 echo "done"
