@@ -1,4 +1,4 @@
-none:
+update:
 	./bin/query-all-sorbus.sh ../../cache
 	./bin/cat-osm-geojson.sh ../../cache
 

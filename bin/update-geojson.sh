@@ -23,13 +23,16 @@ pwd
 
 #            ./bin/process-elevation.js | \                                # unnötig
 
+#do overpass and add history and nominatim
+make -C ./osm update
+
 command="$(command -v csv2json)"
 if test -z "$command"; then
     command=$(command -v csvtojson)
 fi
 find ../csv -name "Tabelle-*"|sort|tail -n1|xargs|cat| $command > ../addons/project.json
 
-# update pictures
+# update media
 make -C ./media/ media
 
 #erstelle karten
@@ -37,7 +40,6 @@ cat osm/overpass.geojson | \
 	    ./hgt/make-node-dems.mjs "${HGT}" "${NODE}" | \
 	    ./maps/make-maps-images.mjs "${NODE}" "${TILES}" >/dev/null
     
-
 
 # no  more used.	    ./bin/add-slope.js "${ADDONS}/slope.json" | \
 # no more used  ./hgt/update-slope-addon.mjs "${HGT}" "${ADDONS}/slope.json" | \
