@@ -26,11 +26,11 @@ pwd
 #do overpass and add history and nominatim
 make -C ./osm update
 
-command="$(command -v csv2json)"
-if test -z "$command"; then
-    command=$(command -v csvtojson)
-fi
-find ../csv -name "Tabelle-*"|sort|tail -n1|xargs|cat| $command > ../addons/project.json
+#command="$(command -v csv2json)"
+#if test -z "$command"; then
+#    command=$(command -v csvtojson)
+#fi
+find ../csv -name "Tabelle-*"|sort|tail -n1|xargs cat|csv2json > ../addons/project.json
 
 # update media
 make -C ./media/ media
