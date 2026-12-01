@@ -1,12 +1,18 @@
-.PHONY: all
-all: sorbusdomestica.geojson
-
-.PHONY: sorbusdomestica.geojson
-sorbusdomestica.geojson:
-#	test -f ../addons/slope.json || echo "{}" > ../addons/slope.json
-	#./bin/make-project-addon.sh
-#	find ../csv -name "Tabelle-*"|sort|tail -n1|xargs|cat| csvtojson > ../addons/project.json 
+.PHONY: update
+update:
 	./bin/update-geojson.sh
+
+.PHONY: schweiz
+schweiz:
+	$(MAKE) -C ./osm schweiz
+	./bin/update-geojson.sh
+
+.PHONY: active
+active:
+	$(MAKE) -C ./osm active
+	./bin/update-geojson.sh
+
+
 
 init: ../Makefile
 	./bin/init.sh
