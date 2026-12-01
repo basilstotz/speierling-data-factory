@@ -43,16 +43,20 @@ query_part(){
     fi
     
     if test -n "$(find $FILE -prune -newer $OUTFILE)";  then
+	touch ${FILE}.mark
+    fi
+
+    if test -f $FILE.mark; then
 	echo "  info: query $FILE"    
-	echo $QUERY | node ./bin/query-overpass.js > $FILE.tmp
+	echo $QUERY | node ./bin/query-overpass.js > ${FILE}.tmp
 	if test -z "$(find $FILE.tmp -empty)"; then
-	    mv $FILE.tmp $FILE
+	    mv ${FILE}.tmp ${FILE}
 	    echo "  info: update $FILE"
-	    touch $FILE
+	    rm ${FILE}.mark
 	    CHANGED=true
 	else
 	    echo "  error: update failed"
-	    rm $FILE.tmp
+	    rm ${FILE}.tmp
 	    retval=0
 	    sleep 20
 	fi
