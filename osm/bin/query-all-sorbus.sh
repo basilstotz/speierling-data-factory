@@ -37,14 +37,23 @@ query_part(){
     
     FILE="$CACHE_DIR/sorbus$FA$FO.json"
 
-    if ! test -f $FILE; then
-	echo "$QUERY => $FILE"    
+    if ! test -f $FILE;  then
+	echo "  info: create $FILE"
+	cp empty.geojson $FILE
+    fi
+    
+    if test -n "$(find $FILE -prune -newer $OUTFILE)";  then
+	echo "  info: query $FILE"    
 	echo $QUERY | node ./bin/query-overpass.js > $FILE.tmp
 	if test -z "$(find $FILE.tmp -empty)"; then
 	    mv $FILE.tmp $FILE
+	    echo "  info: update $FILE"
+	    touch $FILE
+	    CHANGED=true
 	else
+	    echo "  error: update failed"
 	    rm $FILE.tmp
-	    retval=1
+	    retval=0
 	fi
     fi
 }
@@ -52,6 +61,15 @@ query_part(){
 #start unten links
 LAT=30    #bottom
 LON=-10   #left
+
+CHANGED=false;
+
+OUTFILE="overpass.geojson"
+if ! test -f $OUTFILE; then
+    echo "  info: create $OUTFILE"
+    touch $OUTFILE
+    sleep 2
+fi
 
 for O in $(seq 0 9); do
     for A in $(seq 0 4); do
@@ -61,4 +79,12 @@ for O in $(seq 0 9); do
     done
 done
 
-exit $retval
+
+if $CHANGED; then
+
+    echo "  info: generate new overpass.geojson"
+    geojson-merge ${CACHE_DIR}/sorbus*.json | \
+        ./bin/add-history.js ${CACHE_DIR}/history.json  2>/dev/null | \
+        ./bin/add-nominatim.cjs ${CACHE_DIR}/nominatim.json > $OUTFILE
+
+fi

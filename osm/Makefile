@@ -1,17 +1,17 @@
 update:
 	./bin/query-all-sorbus.sh ../../cache
-	./bin/cat-osm-geojson.sh ../../cache
+#	./bin/cat-osm-geojson.sh ../../cache
 
 schweiz:
-	test -f ../../cache/sorbus+045+005.json && mv ../../cache/sorbus+045+005.json ../../cache/sorbus+045+005.json.$(date +%F);
+	touch ../../cache/sorbus+045+005.json
 
 
 active:
-	find ../../cache/ -name "sorbus*" -size +100c -exec rm \{\} \;
+	find ../../cache/ -name "sorbus*" -size +100c -exec touch \{\} \;
 
 
 all:
-	rm ../../cache/sorbus*
+	touch ../../cache/sorbus*
 
 
 prereqs:
