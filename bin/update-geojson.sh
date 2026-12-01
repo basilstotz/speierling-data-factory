@@ -42,6 +42,7 @@ cat osm/overpass.geojson | \
 
 #backup
 if test -f $DATA/sorbusdomestica.geojson; then
+    mkdir -p $DATA/backup
     cp $DATA/sorbusdomestica.geojson $DATA/backup/sorbusdomestica.geojson.$(date +%F_%R)
 fi
 
