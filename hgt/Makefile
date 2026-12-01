@@ -1,4 +1,4 @@
-all: dems addon
+all: dems 
 
 
 sonny:
@@ -12,6 +12,7 @@ forcedems:
 	cat ../../../data/sorbusdomestica.geojson | ./make-node-dems.mjs ../../../data/hgt/data1/ ../../../data/node/ true  
 
 
+# slopeaddon is no more used
 addon:
 	test -f ../../../data/addons/slope.json || echo "{}" > ../../../data/addons/slope.json 
 	cat ../../../data/sorbusdomestica.geojson | ./update-slope-addon.mjs ../../../data/hgt/data1/ ../../../data/addons/slope.json >/dev/null
