@@ -2,6 +2,7 @@
 
 const fs = require('node:fs');
 
+let path=""; 
 
 if(process.argv[2]){
     let dir= process.argv[2];
@@ -46,7 +47,6 @@ function writeMediaFile(mediaDir,nodeId,bildArray){
 }
 
 let out = {};
-let path; 
 
 let exts= [ 'jpg','jpeg','png'];
 
