@@ -1,5 +1,5 @@
 update:
-	./bin/query-all-sorbus.sh ../../cache
+	@./bin/query-all-sorbus.sh ../../cache
 
 schweiz:
 	touch ../../cache/sorbus+045+005.json

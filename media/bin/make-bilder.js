@@ -2,10 +2,6 @@
 
 const fs = require('node:fs');
 
-let out = {};
-let path; 
-
-let exts= [ 'jpg','jpeg','png'];
 
 if(process.argv[2]){
     let dir= process.argv[2];
@@ -49,6 +45,10 @@ function writeMediaFile(mediaDir,nodeId,bildArray){
     return mediaOut;
 }
 
+let out = {};
+let path; 
+
+let exts= [ 'jpg','jpeg','png'];
 
 fs.readdirSync(path)
     .map(fileName => {

@@ -30,7 +30,7 @@ query_part(){
 
     #QUERY="[timeout:900];node($LAT1,$LON1,$LAT2,$LON2)"'["natural"~"tree.*"]["species"~".*[Ss]orbus.*[Dd]omestica.*"];out meta;'
     #QUERY="[timeout:900];node($LAT1,$LON1,$LAT2,$LON2)"'["species"~".*[Ss]orbus.*[Dd]omestica.*"];out meta;'
-    QUERY="[timeout:900][out:json];node($LAT1,$LON1,$LAT2,$LON2)"'["species"~".*([Ss]orbus|[Cc]ormus).*[Dd]omestica.*"];out meta;'
+    QUERY="[timeout:30][out:json];node($LAT1,$LON1,$LAT2,$LON2)"'["species"~".*([Ss]orbus|[Cc]ormus).*[Dd]omestica.*"];out meta;'
 
     FA=$(printf "%+04i" $LAT1)
     FO=$(printf "%+04i" $LON1)
@@ -47,19 +47,20 @@ query_part(){
     fi
 
     if test -f $FILE.mark; then
-	echo "  info: query $FILE"    
+	echo -n "  info: update $FILE: "    
 	echo $QUERY | node ./bin/query-overpass.js > ${FILE}.tmp
 	if test -z "$(find $FILE.tmp -empty)"; then
 	    mv ${FILE}.tmp ${FILE}
-	    echo "  info: update $FILE"
+	    echo "ok"
 	    rm ${FILE}.mark
 	    CHANGED=true
 	else
-	    echo "  error: update failed"
+	    echo "failed"
 	    rm ${FILE}.tmp
 	    retval=0
 	    sleep 20
 	fi
+	sleep 2.1
     fi
 }
 

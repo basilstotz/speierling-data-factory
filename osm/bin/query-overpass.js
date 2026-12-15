@@ -3,8 +3,12 @@
 //echo "[timeout:900][out:json];node(43,7,44,8)[\"species\"~\".*[Ss]orbus.*[Dd]omestica.*\"];out meta;" | node query-overpass.js
 
 function query_overpass(query){
+
+
+    //let url="https://overpass-api.de/api/interpreter";
+    let url="https://api.overpass.ch/v1/ovp_h1e5hmQpQoagCdAzXxXawzooz4a78i5L/interpreter"
     fetch(
-	"https://overpass-api.de/api/interpreter",
+	url,
 	{
 	    method: "POST",
 	    body: "data=" + encodeURIComponent(query),

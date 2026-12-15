@@ -10,7 +10,8 @@ pwd
 
 exit
 
-cat <<EOF > Makefile
+#no more used
+cat <<EOF > /dev/null
 .PHONY: schweiz
 schweiz:
 	$(MAKE) -C ${PARENT}/osm schweiz
