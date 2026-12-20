@@ -20,7 +20,7 @@ DIRS=$(find "$SRC_DIR" -type d  |grep  ".*[^.]\.[0-9]*$")
 for DIR in $DIRS; do
     ID="$(basename $DIR|cut -d. -f2)"
 
-    find "$DIR" -mindepth 1 -maxdepth 1 -type f \( -iname '*.png' -o '*.jpg' -o '*.jpeg' \) | while read -r FILE; do
+    find "$DIR" -mindepth 1 -maxdepth 1 -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' \) | while read -r FILE; do
 	BASENAME="$(basename $FILE)"
 	if ! test -f "$DST_DIR/$ID/$BASENAME";then
 		echo -e "${GREEN} add $FILE ${NC}"
