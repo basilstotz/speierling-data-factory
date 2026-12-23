@@ -26,7 +26,8 @@ pwd
 #do overpass and add history and nominatim
 make -C ./osm update
 
-find ../csv -name "Tabelle-*"|sort|tail -n1|xargs cat|csv2json > ../addons/project.json
+# remove project
+#find ../csv -name "Tabelle-*"|sort|tail -n1|xargs cat|csv2json > ../addons/project.json
 
 # update media
 make -C ./media/ media
@@ -54,11 +55,12 @@ cat osm/overpass.geojson | \
 
 cat tmp.geojson | \
             ./bin/add-media.js "${ADDONS}/mediaIndex.json" | \
-            ./bin/process-project.js "${ADDONS}/project.json" 2> "${DATA}/log/project.log" | \
             ./bin/add-historic.js   | \
             ./bin/process-history.js   |  \
 	    ./bin/add-growth.js > "${DATA}/sorbusdomestica.geojson"
 
+# remove project
+#             ./bin/process-project.js "${ADDONS}/project.json" 2> "${DATA}/log/project.log" | \
 
 #cat sorbusdomestica.geojson | ./bin/devel/reduce.js | ./bin/devel/flatten-tags.js > ./../../sorbusdomestica.geojsonqq
 
